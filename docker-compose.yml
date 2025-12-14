@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - '5000:5000'
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongo:27017/task-manager
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=my-super-secret-jwt-key-for-testing-12345
+      - JWT_EXPIRE=7d
+      - JWT_REFRESH_SECRET=my-refresh-secret-key-testing-67890
+      - JWT_REFRESH_EXPIRE=30d
+    depends_on:
+      - mongo
+      - redis
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm start
+    networks:
+      - task-manager-network
+
+  mongo:
+    image: mongo:6
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - task-manager-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    networks:
+      - task-manager-network
+
+volumes:
+  mongo-data:
+  redis-data:
+
+networks:
+  task-manager-network:
+    driver: bridge
